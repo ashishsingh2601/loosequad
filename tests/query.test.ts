@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { Node } from '../src/node'
 import { queryRect, queryPoint } from '../src/query-engine'
+import { LooseQuadTree } from '../src'
 
 describe('queryRect', () => {
   it('returns objects overlapping the query rect', () => {
@@ -87,5 +88,52 @@ describe('queryPoint', () => {
 
     const results = queryPoint(root, 10, 10)
     expect(results).toContain(obj)
+  })
+})
+
+describe('LooseQuadTree.query (integration)', () => {
+  it('finds objects in a populated tree', () => {
+    const tree = new LooseQuadTree({ width: 200, height: 200 })
+    const obj1 = { x: 10, y: 10, w: 20, h: 20 }
+    const obj2 = { x: 150, y: 150, w: 20, h: 20 }
+    const obj3 = { x: 50, y: 50, w: 20, h: 20 }
+    tree.insert(obj1)
+    tree.insert(obj2)
+    tree.insert(obj3)
+
+    const results = tree.query({ x: 0, y: 0, w: 80, h: 80 })
+    expect(results).toContain(obj1)
+    expect(results).toContain(obj3)
+    expect(results).not.toContain(obj2)
+  })
+
+  it('queryPoint finds objects at a coordinate', () => {
+    const tree = new LooseQuadTree({ width: 200, height: 200 })
+    const obj = { x: 10, y: 10, w: 50, h: 50 }
+    tree.insert(obj)
+
+    expect(tree.queryPoint(25, 25)).toContain(obj)
+    expect(tree.queryPoint(100, 100)).not.toContain(obj)
+  })
+
+  it('query returns empty array for empty tree', () => {
+    const tree = new LooseQuadTree({ width: 100, height: 100 })
+    expect(tree.query({ x: 0, y: 0, w: 50, h: 50 })).toEqual([])
+  })
+
+  it('query after multiple inserts and removes', () => {
+    const tree = new LooseQuadTree({ width: 100, height: 100 })
+    const objs = Array.from({ length: 20 }, (_, i) => ({
+      x: (i * 5) % 90,
+      y: (i * 7) % 90,
+      w: 5,
+      h: 5,
+    }))
+
+    for (const obj of objs) tree.insert(obj)
+    for (let i = 0; i < 10; i++) tree.remove(objs[i])
+
+    const results = tree.query({ x: 0, y: 0, w: 100, h: 100 })
+    expect(results.length).toBe(10)
   })
 })
