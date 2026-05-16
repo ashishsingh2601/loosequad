@@ -55,17 +55,7 @@ export class LooseQuadTree {
       currentNode.objects.pop()
     }
 
-    let ancestor: Node = currentNode
-    while (ancestor.parent) {
-      const alb = ancestor.parent.looseBounds
-      if (cx >= alb.x && cx <= alb.x + alb.w && cy >= alb.y && cy <= alb.y + alb.h) {
-        ancestor = ancestor.parent
-        break
-      }
-      ancestor = ancestor.parent
-    }
-
-    const newNode = this.findInsertNode(cx, cy, obj, ancestor)
+    const newNode = this.findInsertNode(cx, cy, obj)
     newNode.objects.push(obj)
     this.nodeMap.set(obj, newNode)
 
