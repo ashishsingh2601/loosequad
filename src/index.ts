@@ -1,2 +1,2 @@
-export { LooseQuadTree } from './loose-quad-tree'
-export type { Bounds, QuadTreeConfig, HasBounds } from './types'
+export { LooseQuadTree } from "./loose-quad-tree";
+export type { Bounds, HasBounds, QuadTreeConfig } from "./types";
