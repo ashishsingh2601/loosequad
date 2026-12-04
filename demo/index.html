@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>loosequad – interactive demo</title>
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      :root {
+        --bg: #080b12;
+        --surface: #0f1623;
+        --border: #1a2436;
+        --muted: #3d5068;
+        --text: #c8d6e5;
+        --accent: #3b82f6;
+      }
+
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: "SF Mono", ui-monospace, "Cascadia Code", monospace;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 32px 20px 48px;
+        gap: 20px;
+      }
+
+      header {
+        text-align: center;
+      }
+
+      .logo {
+        font-size: 2rem;
+        font-weight: 700;
+        letter-spacing: -0.04em;
+        color: #fff;
+      }
+      .logo span {
+        color: var(--accent);
+      }
+
+      .tagline {
+        font-size: 0.78rem;
+        color: var(--muted);
+        margin-top: 6px;
+        letter-spacing: 0.03em;
+      }
+
+      .links {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        margin-top: 12px;
+      }
+      .links a {
+        color: var(--muted);
+        text-decoration: none;
+        border: 1px solid var(--border);
+        padding: 4px 12px;
+        border-radius: 4px;
+        font-size: 0.72rem;
+        transition:
+          color 0.15s,
+          border-color 0.15s;
+      }
+      .links a:hover {
+        color: var(--text);
+        border-color: var(--muted);
+      }
+
+      .demo-wrap {
+        display: flex;
+        gap: 14px;
+        width: 100%;
+        max-width: 940px;
+        align-items: flex-start;
+      }
+
+      .canvas-wrap {
+        flex: 1;
+        min-width: 0;
+        border-radius: 8px;
+        overflow: hidden;
+        border: 1px solid var(--border);
+      }
+
+      canvas {
+        display: block;
+        width: 100%;
+        cursor: crosshair;
+      }
+
+      .stats {
+        width: 148px;
+        flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+      }
+
+      .stat {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 10px 12px;
+      }
+
+      .stat-label {
+        font-size: 0.6rem;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--muted);
+        margin-bottom: 3px;
+      }
+
+      .stat-value {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #e2e8f0;
+        line-height: 1;
+      }
+      .stat-value.green {
+        color: #34d399;
+      }
+      .stat-value.yellow {
+        color: #fbbf24;
+      }
+      .stat-value.red {
+        color: #f87171;
+      }
+      .stat-value.dim {
+        color: var(--muted);
+        font-size: 0.8rem;
+        padding-top: 2px;
+      }
+
+      .controls {
+        width: 100%;
+        max-width: 940px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 14px 20px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        align-items: center;
+      }
+
+      .control {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.72rem;
+      }
+
+      .control-label {
+        min-width: 72px;
+        color: var(--text);
+      }
+
+      input[type="range"] {
+        width: 110px;
+        accent-color: var(--accent);
+        cursor: pointer;
+      }
+
+      .control-val {
+        min-width: 44px;
+        color: var(--muted);
+      }
+
+      .hint {
+        font-size: 0.68rem;
+        color: var(--muted);
+        text-align: center;
+      }
+
+      @media (max-width: 600px) {
+        .demo-wrap {
+          flex-direction: column;
+        }
+        .stats {
+          width: 100%;
+          flex-direction: row;
+          flex-wrap: wrap;
+        }
+        .stat {
+          flex: 1;
+          min-width: 80px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="logo">loose<span>quad</span></div>
+      <div class="tagline">
+        move-optimized spatial index &nbsp;·&nbsp; O(1) moves &nbsp;·&nbsp; zero
+        dependencies
+      </div>
+      <div class="links">
+        <a href="https://github.com/ashishsingh2601/loosequad">GitHub</a>
+        <a href="https://npmjs.com/package/loosequad">npm</a>
+        <a href="https://github.com/ashishsingh2601/loosequad#readme">docs</a>
+      </div>
+    </header>
+
+    <div class="demo-wrap">
+      <div class="canvas-wrap">
+        <canvas id="c"></canvas>
+      </div>
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-label">FPS</div>
+          <div class="stat-value dim" id="s-fps">—</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Objects</div>
+          <div class="stat-value" id="s-obj">—</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Moves / s</div>
+          <div class="stat-value" id="s-mvs">—</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Query time</div>
+          <div class="stat-value dim" id="s-qt">hover</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Found</div>
+          <div class="stat-value dim" id="s-found">—</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="control">
+        <span class="control-label">Objects</span>
+        <input
+          type="range"
+          id="r-count"
+          min="100"
+          max="10000"
+          step="100"
+          value="1500"
+        />
+        <span class="control-val" id="v-count">1,500</span>
+      </div>
+      <div class="control">
+        <span class="control-label">Speed</span>
+        <input type="range" id="r-speed" min="1" max="10" step="1" value="3" />
+        <span class="control-val" id="v-speed">3</span>
+      </div>
+      <div class="control">
+        <span class="control-label">Radius</span>
+        <input
+          type="range"
+          id="r-radius"
+          min="20"
+          max="200"
+          step="10"
+          value="80"
+        />
+        <span class="control-val" id="v-radius">80px</span>
+      </div>
+    </div>
+
+    <p class="hint">
+      Move mouse over canvas to run a spatial query &nbsp;·&nbsp; try cranking
+      objects to 10,000
+    </p>
+
+    <script type="module">
+      import { LooseQuadTree } from "https://esm.sh/loosequad@latest";
+
+      const canvas = document.getElementById("c");
+      const ctx = canvas.getContext("2d");
+      const W = 760,
+        H = 460;
+      canvas.width = W;
+      canvas.height = H;
+
+      let particles = [],
+        tree;
+      let mouseX = -1,
+        mouseY = -1,
+        queryRadius = 80;
+      let highlighted = new Set(),
+        queryMs = 0,
+        foundCount = 0;
+      let fps = 0,
+        fpsFrames = 0,
+        fpsAccum = 0,
+        lastTs = performance.now();
+
+      function speed() {
+        return Number(document.getElementById("r-speed").value) * 0.6;
+      }
+
+      function fmt(n) {
+        if (n >= 1e6) return (n / 1e6).toFixed(1) + "M";
+        if (n >= 1e3) return (n / 1e3).toFixed(0) + "k";
+        return String(n);
+      }
+
+      function init(n) {
+        tree = new LooseQuadTree({ width: W, height: H });
+        particles = Array.from({ length: n }, () => {
+          const p = {
+            x: Math.random() * (W - 6),
+            y: Math.random() * (H - 6),
+            w: 4,
+            h: 4,
+            vx: (Math.random() - 0.5) * 2,
+            vy: (Math.random() - 0.5) * 2,
+          };
+          tree.insert(p);
+          return p;
+        });
+      }
+
+      function update() {
+        const s = speed();
+        for (const p of particles) {
+          p.x += p.vx * s;
+          p.y += p.vy * s;
+          if (p.x <= 0) {
+            p.x = 0;
+            p.vx = Math.abs(p.vx);
+          }
+          if (p.y <= 0) {
+            p.y = 0;
+            p.vy = Math.abs(p.vy);
+          }
+          if (p.x + p.w >= W) {
+            p.x = W - p.w;
+            p.vx = -Math.abs(p.vx);
+          }
+          if (p.y + p.h >= H) {
+            p.y = H - p.h;
+            p.vy = -Math.abs(p.vy);
+          }
+          tree.move(p);
+        }
+      }
+
+      function runQuery() {
+        if (mouseX < 0) {
+          highlighted = new Set();
+          foundCount = 0;
+          return;
+        }
+        const r = queryRadius;
+        const t0 = performance.now();
+        const hits = tree.query({
+          x: mouseX - r,
+          y: mouseY - r,
+          w: r * 2,
+          h: r * 2,
+        });
+        queryMs = performance.now() - t0;
+        highlighted = new Set(hits);
+        foundCount = hits.length;
+      }
+
+      function draw() {
+        ctx.fillStyle = "#080b12";
+        ctx.fillRect(0, 0, W, H);
+
+        for (const p of particles) {
+          const hit = highlighted.has(p);
+          ctx.beginPath();
+          ctx.arc(p.x + 2, p.y + 2, hit ? 4 : 2, 0, Math.PI * 2);
+          ctx.fillStyle = hit ? "#f97316" : "rgba(96,165,250,0.45)";
+          ctx.fill();
+        }
+
+        if (mouseX >= 0) {
+          ctx.beginPath();
+          ctx.arc(mouseX, mouseY, queryRadius, 0, Math.PI * 2);
+          ctx.strokeStyle = "rgba(59,130,246,0.5)";
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([4, 4]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = "rgba(59,130,246,0.04)";
+          ctx.fill();
+        }
+      }
+
+      function updateStats(ts) {
+        const dt = ts - lastTs;
+        lastTs = ts;
+        fpsFrames++;
+        fpsAccum += dt;
+        if (fpsAccum >= 600) {
+          fps = Math.round(fpsFrames / (fpsAccum / 1000));
+          fpsFrames = 0;
+          fpsAccum = 0;
+        }
+
+        const fpsEl = document.getElementById("s-fps");
+        if (fps) {
+          fpsEl.textContent = fps;
+          fpsEl.className =
+            "stat-value " +
+            (fps >= 50 ? "green" : fps >= 30 ? "yellow" : "red");
+        }
+
+        document.getElementById("s-obj").textContent = fmt(particles.length);
+        document.getElementById("s-mvs").textContent = fps
+          ? fmt(particles.length * fps)
+          : "—";
+
+        const qtEl = document.getElementById("s-qt");
+        const fEl = document.getElementById("s-found");
+        if (mouseX >= 0) {
+          qtEl.className = "stat-value";
+          qtEl.textContent = queryMs.toFixed(3) + "ms";
+          fEl.className = "stat-value";
+          fEl.textContent = foundCount;
+        } else {
+          qtEl.className = "stat-value dim";
+          qtEl.textContent = "hover";
+          fEl.className = "stat-value dim";
+          fEl.textContent = "—";
+        }
+      }
+
+      function loop(ts) {
+        update();
+        runQuery();
+        draw();
+        updateStats(ts);
+        requestAnimationFrame(loop);
+      }
+
+      canvas.addEventListener("mousemove", (e) => {
+        const r = canvas.getBoundingClientRect();
+        mouseX = (e.clientX - r.left) * (W / r.width);
+        mouseY = (e.clientY - r.top) * (H / r.height);
+      });
+      canvas.addEventListener("mouseleave", () => {
+        mouseX = -1;
+        mouseY = -1;
+      });
+
+      document.getElementById("r-count").addEventListener("input", (e) => {
+        const n = Number(e.target.value);
+        document.getElementById("v-count").textContent = n.toLocaleString();
+        init(n);
+      });
+      document.getElementById("r-speed").addEventListener("input", (e) => {
+        document.getElementById("v-speed").textContent = e.target.value;
+      });
+      document.getElementById("r-radius").addEventListener("input", (e) => {
+        queryRadius = Number(e.target.value);
+        document.getElementById("v-radius").textContent = queryRadius + "px";
+      });
+
+      init(1500);
+      requestAnimationFrame(loop);
+    </script>
+  </body>
+</html>
