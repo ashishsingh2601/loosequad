@@ -1,6 +1,6 @@
 {
   "name": "loosequad",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A loose quadtree optimized for moving objects. O(1) moves, iterative traversal, zero dependencies.",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -38,7 +38,7 @@
     "type": "git",
     "url": "https://github.com/ashishsingh2601/loosequad"
   },
-  "homepage": "https://github.com/ashishsingh2601/loosequad#readme",
+  "homepage": "https://ashishsingh2601.github.io/loosequad/",
   "bugs": {
     "url": "https://github.com/ashishsingh2601/loosequad/issues"
   },
