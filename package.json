@@ -34,6 +34,14 @@
     "spatial-index"
   ],
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ashishsingh2601/loosequad"
+  },
+  "homepage": "https://github.com/ashishsingh2601/loosequad#readme",
+  "bugs": {
+    "url": "https://github.com/ashishsingh2601/loosequad/issues"
+  },
   "engines": {
     "node": ">=18"
   },
