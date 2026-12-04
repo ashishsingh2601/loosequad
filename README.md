@@ -1,3 +1,5 @@
+[![npm](https://img.shields.io/npm/v/loosequad)](https://npmjs.com/package/loosequad)
+
 # loosequad
 
 A loose quadtree optimized for moving objects. O(1) moves, iterative traversal, zero dependencies.
